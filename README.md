@@ -680,3 +680,9 @@ Con `DB_SSL=true`, la aplicación requiere `DB_CA_PATH` y valida el certificado 
 Se incorpora un flujo de integración continua en `.github/workflows/ci.yml` para instalar dependencias y ejecutar la suite sobre un PostgreSQL efímero `happy_paws_test`. Su secuencia fue revisada respecto a los scripts y la configuración `.env.test`; el workflow no se ha ejecutado en GitHub. También se incluye `deploy/happy-paws.service.example` como plantilla systemd. Estos archivos son preparación reproducible; no implican despliegue ni cambios en AWS. La configuración de secretos, la aplicación en EC2 y la verificación remota siguen pendientes.
 
 La integración entre controladores, servicios, repositorios, rutas y middlewares se cubre con `backend/nodejs/tests/api.test.js`. Las pruebas de esta suite requieren una base local de pruebas y no deben apuntar a producción.
+## Guía 17 — Spring Boot en AWS EC2
+
+Implementación y despliegue de una API REST con Java 21, Maven y Spring Boot. Incluye solicitudes GET, POST, parámetros, manejo de errores HTTP y pruebas desde Postman.
+
+- [Documentación de la Guía 17](docs/guia17-springboot.md)
+- [Evidencias de funcionamiento](evidencias/guia17/)
