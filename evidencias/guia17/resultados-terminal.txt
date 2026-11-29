@@ -1,0 +1,24 @@
+Extractos del registro de terminal del 28-11-2026 (UTC).
+
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.135 s -- in cl.duoc.backend.BackendApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  10.187 s
+2026-11-28T23:48:58.653Z  INFO 7976 --- [backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+
+=== GET SALUDO GENERAL ===
+{"backend":"Spring Boot","mensaje":"Hoooooooola desde Spring Boot en EC2","lenguaje":"Java"}
+HTTP 200
+=== GET SALUDO PERSONALIZADO ===
+{"backend":"Spring Boot","mensaje":"Hola, Ana, desde Spring Boot en EC2","lenguaje":"Java"}
+HTTP 200
+=== POST ECO ===
+{"mensaje":"Datos recibidos correctamente","datos":{"nombre":"Happy Paws","servicio":"Consulta veterinaria","precio":15000}}
+HTTP 200
+=== ERROR 404 ===
+{"timestamp":"2026-11-28T23:49:04.325Z","status":404,"error":"Not Found","path":"/api/no-existe"}
+HTTP 404
+=== ERROR 400 ===
+{"timestamp":"2026-11-28T23:49:04.355Z","status":400,"error":"Bad Request","path":"/api/eco"}
+HTTP 400
+ubuntu@ip-172-31-12-30:~/happy-paws-ep3/backend/springboot$ 

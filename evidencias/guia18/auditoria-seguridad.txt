@@ -1,0 +1,39 @@
+Extractos de resultados reales compartidos por el equipo.
+
+ANTES:
+3 moderate severity vulnerabilities
+swagger-jsdoc@6.3.0 -> glob@11.1.0 -> minimatch@10.2.6
+
+PRUEBA AISLADA:
+swagger-jsdoc@6.2.8 -> glob@7.1.6 -> minimatch@3.1.5
+found 0 vulnerabilities
+
+APLICACION EN EC2:
+added 159 packages, and audited 160 packages in 3s
+found 0 vulnerabilities
+=== AUDITORIA FINAL ===
+found 0 vulnerabilities
+=== REINICIAR EXPRESS EP3 ===
+active
+=== HEALTH ===
+{"status":"ok","servicio":"happy-paws"}
+=== SWAGGER ===
+/api/citas
+/api/citas/mis-citas
+/api/citas/{id}
+/api/citas/{id}/estado
+/api/saludo
+/api/auth/registro
+/api/auth/register
+/api/auth/login
+/api/auth/me
+/api/usuarios
+/api/usuarios/{id}
+/api/productos
+/api/productos/{id}
+/api/servicios
+/api/servicios/{id}
+TOTAL RUTAS: 15
+=== CORRECCION COMPLETADA ===
+
+Nota: siguen presentes avisos de obsolescencia de inflight, lodash.get, lodash.isequal y glob. No se ejecutó npm audit fix --force.

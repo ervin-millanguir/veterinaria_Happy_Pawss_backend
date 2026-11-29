@@ -1,0 +1,67 @@
+Extractos de resultados reales compartidos por el equipo (28/11/2026 Chile).
+Se omiten comandos repetidos, secretos y datos de conexión sensibles. No es una nueva ejecución.
+
+=== CONEXION RDS DESDE EXPRESS ===
+CONEXION RDS EXITOSA
+Base: happy_paws
+Productos: 1
+Servicios: 1
+
+=== LAMBDA -> EXPRESS ===
+[
+    {"id":1,"nombre":"Alimento para perros","precio":15990,"stock":10},
+    {"id":2,"nombre":"Producto prueba Lambda Guia 18","precio":12990,"stock":15}
+]
+
+=== REGISTRO EXPRESS SIN JWT ===
+{"mensaje":"Se requiere un JWT válido"}
+HTTP 401
+
+=== RESPALDO Y MIGRACION ===
+Dumped from database version: 18.3
+Dumped by pg_dump version: 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+MIGRACION COMPLETADA
+Tablas: productos, roles, servicios, usuarios
+Productos: 2; servicios: 1; roles: 5; usuarios: 0 (antes de crear administrador).
+
+=== EXPRESS -> LAMBDA ===
+LOGIN HTTP: 200
+JWT OBTENIDO
+ROL: administrador
+PERFIL HTTP: 200
+REGISTRO HTTP: 201
+{
+  id: 3,
+  nombre: 'Producto prueba Express Guia 18',
+  precio: 14990,
+  stock: 25
+}
+
+=== ACTUALIZACION ===
+ACTUALIZACION HTTP: 200
+{
+  id: 3,
+  nombre: 'Producto prueba Express Guia 18',
+  precio: 16990,
+  stock: 30
+}
+CONSULTA HTTP: 200
+{
+  id: 3,
+  nombre: 'Producto prueba Express Guia 18',
+  precio: 16990,
+  stock: 30
+}
+
+=== INVOCACION FIRMADA DESDE CLOUDSHELL ===
+HTTP: 200
+{"mensaje":"Hola, Camilo","backend":"AWS Lambda","lenguaje":"Node.js"}
+
+=== CONFIGURACION SSL ===
+DB_SSL=true (resultado informado por el equipo).
+
+=== VERIFICACION FINAL EXPRESS ===
+active
+{"status":"ok","servicio":"happy-paws"}
+[{"id":1,"nombre":"Alimento para perros","precio":15990,"stock":10}]
+[{"id":1,"nombre":"Consulta veterinaria","descripcion":"Consulta general","precio":15000}]
