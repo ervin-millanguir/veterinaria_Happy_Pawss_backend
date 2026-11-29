@@ -1,0 +1,2353 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Happy Paws - API REST Spring Boot",
+    "version": "1.2.0",
+    "description": "Implementación Java, PostgreSQL y JWT. Rutas heredadas y versionadas."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Registro": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "contrasena": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8
+          },
+          "rut": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nombre",
+          "apellido",
+          "correo",
+          "contrasena"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "contrasena": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8
+          }
+        },
+        "required": [
+          "correo",
+          "contrasena"
+        ]
+      },
+      "CrearUsuario": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "contrasena": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8
+          },
+          "rut": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "CLIENTE",
+              "RECEPCIONISTA",
+              "administrador",
+              "recepcionista",
+              "dueno_mascota"
+            ]
+          }
+        },
+        "required": [
+          "nombre",
+          "apellido",
+          "correo",
+          "contrasena"
+        ]
+      },
+      "EditarUsuario": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "apellido": {
+            "type": "string"
+          },
+          "correo": {
+            "type": "string",
+            "format": "email"
+          },
+          "rut": {
+            "type": "string"
+          },
+          "telefono": {
+            "type": "string"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "CLIENTE",
+              "RECEPCIONISTA",
+              "administrador",
+              "recepcionista",
+              "dueno_mascota"
+            ]
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Producto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "principioActivo": {
+            "type": "string"
+          },
+          "presentacion": {
+            "type": "string"
+          },
+          "especie": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number",
+            "minimum": 0
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "nombre",
+          "precio",
+          "stock"
+        ]
+      },
+      "EditarProducto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "principioActivo": {
+            "type": "string"
+          },
+          "presentacion": {
+            "type": "string"
+          },
+          "especie": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number",
+            "minimum": 0
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Servicio": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "especie": {
+            "type": "string"
+          },
+          "duracion": {
+            "type": "string"
+          },
+          "observaciones": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "nombre",
+          "descripcion",
+          "precio"
+        ]
+      },
+      "EditarServicio": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string"
+          },
+          "categoria": {
+            "type": "string"
+          },
+          "especie": {
+            "type": "string"
+          },
+          "duracion": {
+            "type": "string"
+          },
+          "observaciones": {
+            "type": "string"
+          },
+          "precio": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "Cita": {
+        "type": "object",
+        "properties": {
+          "nombreMascota": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "hora": {
+            "type": "string"
+          },
+          "servicioId": {
+            "type": "integer"
+          },
+          "especie": {
+            "type": "string",
+            "enum": [
+              "Perro",
+              "Gato",
+              "Ave",
+              "Otro"
+            ]
+          },
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "nombreMascota",
+          "motivo",
+          "hora",
+          "servicioId",
+          "especie",
+          "fecha"
+        ]
+      },
+      "Estado": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "Pendiente",
+              "Confirmada",
+              "Cancelada",
+              "Atendida"
+            ]
+          }
+        },
+        "required": [
+          "estado"
+        ]
+      },
+      "Eco": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Estado de Spring Boot y conexión PostgreSQL",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        }
+      }
+    },
+    "/api/saludo": {
+      "get": {
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Saludo Guía 17",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          }
+        }
+      }
+    },
+    "/api/eco": {
+      "post": {
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Eco Guía 17",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Eco"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/registro": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Registro público de cliente",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registro"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Registro público de cliente",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registro"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Iniciar sesión y obtener JWT",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "429": {
+            "description": "Demasiados intentos"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Consultar sesión revalidada",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Listar usuarios (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Crear usuario (administrador)",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearUsuario"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/{id}": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Consultar cuenta propia o como administrador",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Actualizar cuenta propia o como administrador; solo administrador cambia rol o estado",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarUsuario"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Desactivar usuario (administrador)",
+        "responses": {
+          "204": {
+            "description": "Sin contenido"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/usuarios/{id}/desactivar": {
+      "patch": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Desactivar usuario (administrador)",
+        "responses": {
+          "204": {
+            "description": "Sin contenido"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/productos": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Listar productos",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Crear productos (administrador)",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Producto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/productos/{id}": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Consultar productos por ID",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Actualizar (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarProducto"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Eliminar (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/servicios": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Listar servicios",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Crear servicios (administrador)",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Servicio"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/servicios/{id}": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Consultar servicios por ID",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Actualizar (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarServicio"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Eliminar (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/citas": {
+      "post": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Registrar cita (cliente)",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cita"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar citas (administrador o recepcionista)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/citas/mis-citas": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Consultar citas propias (cliente)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/citas/{id}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Consultar cita propia o como personal",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/citas/{id}/estado": {
+      "patch": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Actualizar estado (administrador o recepcionista)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Estado"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Estado de Spring Boot y conexión PostgreSQL",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        }
+      }
+    },
+    "/api/v1/saludo": {
+      "get": {
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Saludo Guía 17",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          }
+        }
+      }
+    },
+    "/api/v1/eco": {
+      "post": {
+        "tags": [
+          "Sistema"
+        ],
+        "summary": "Eco Guía 17",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Eco"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/registro": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Registro público de cliente",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registro"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Registro público de cliente",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registro"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Iniciar sesión y obtener JWT",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "429": {
+            "description": "Demasiados intentos"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Consultar sesión revalidada",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Listar usuarios (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Crear usuario (administrador)",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrearUsuario"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/usuarios/{id}": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Consultar cuenta propia o como administrador",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Actualizar cuenta propia o como administrador; solo administrador cambia rol o estado",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarUsuario"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Desactivar usuario (administrador)",
+        "responses": {
+          "204": {
+            "description": "Sin contenido"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/usuarios/{id}/desactivar": {
+      "patch": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Desactivar usuario (administrador)",
+        "responses": {
+          "204": {
+            "description": "Sin contenido"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/productos": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Listar productos",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Crear productos (administrador)",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Producto"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/productos/{id}": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Consultar productos por ID",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Actualizar (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarProducto"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Eliminar (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/servicios": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Listar servicios",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Crear servicios (administrador)",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Servicio"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/servicios/{id}": {
+      "get": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Consultar servicios por ID",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Actualizar (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarServicio"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Catálogo"
+        ],
+        "summary": "Eliminar (administrador)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/citas": {
+      "post": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Registrar cita (cliente)",
+        "responses": {
+          "201": {
+            "description": "Registro creado"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cita"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Listar citas (administrador o recepcionista)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/citas/mis-citas": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Consultar citas propias (cliente)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/citas/{id}": {
+      "get": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Consultar cita propia o como personal",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/citas/{id}/estado": {
+      "patch": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Actualizar estado (administrador o recepcionista)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Estado"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

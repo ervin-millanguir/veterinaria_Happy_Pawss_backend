@@ -742,3 +742,34 @@ corresponden al historial del desarrollo.
 - [Migración SQL](backend/nodejs/database/catalogo_guia20.sql)
 - [Carga del catálogo](backend/nodejs/database/catalogo_datos_guia20.sql)
 - [Pruebas automatizadas](evidencias/guia20/pruebas-backend.txt)
+
+
+## Despliegue final EP3 - Happy Paws
+
+- Frontend: https://35.175.2.192/
+- Swagger: https://35.175.2.192/api/docs/
+- API REST: https://35.175.2.192/api/v1
+- Health: https://35.175.2.192/api/v1/health
+
+### Repositorios
+
+- Backend: https://github.com/ervin-millanguir/veterinaria_Happy_Pawss_backend
+- Frontend: https://github.com/ervin-millanguir/veterinaria_Happy_Pawss_fronten
+
+### Arquitectura
+
+- React y Axios.
+- Java 21 y Spring Boot 4.1.3.
+- Spring Security, JWT y BCrypt.
+- Amazon RDS PostgreSQL.
+- AWS EC2, Nginx, HTTPS y Elastic IP.
+- Node.js y Express como backend de respaldo.
+- AWS Lambda con autenticacion IAM.
+
+### Pruebas automatizadas
+
+- Express: 35 pruebas aprobadas.
+- React: 34 pruebas aprobadas.
+- Spring Boot: 5 pruebas Java y 35 pruebas REST aprobadas.
+
+Total acumulado durante el desarrollo: 109 pruebas aprobadas.
