@@ -1,0 +1,22 @@
+OK 1 - health
+OK 2 - sin JWT
+OK 3 - JWT inválido
+OK 4 - usuario inactivo
+OK 5 - cliente no crea ficha
+OK 6 - dueño no existente
+OK 7 - recepción crea ficha
+OK 8 - dueño lista sólo propias
+OK 9 - otro dueño no ve fichas
+OK 10 - otro dueño no ve historial
+OK 11 - recepción edita ficha
+OK 12 - cliente no edita ficha
+OK 13 - cliente no registra consulta
+OK 14 - personal registra consulta
+OK 15 - dueño consulta historial
+OK 16 - aviso propio de vacuna
+OK 17 - otro dueño no ve avisos
+OK 18 - administrador consulta reporte
+OK 19 - recepción no consulta reportes
+OK 20 - OpenAPI
+OK 21 - identidad caída rechaza acceso
+TOTAL: 21/21 pruebas aprobadas

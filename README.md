@@ -783,3 +783,15 @@ Total acumulado durante el desarrollo: 109 pruebas aprobadas.
 - Docker 29.1.3: imagen construida y 36 pruebas REST aprobadas en contenedor.
 - Produccion operativa mediante systemd, Nginx y HTTPS.
 - Docker validado en un entorno aislado de pruebas.
+
+## Arquitectura de microservicios EP3
+
+- Servicio principal Spring Boot: usuarios, catalogo y citas.
+- Microservicio clinico Spring Boot: fichas, historial, vacunas y reportes.
+- Bases PostgreSQL independientes en Amazon RDS.
+- Comunicacion REST y revalidacion de identidad JWT.
+- Servicio clinico desplegado permanentemente mediante Docker.
+- Swagger principal: https://35.175.2.192/api/docs/
+- Swagger clinico: https://35.175.2.192/api/v1/clinica/docs/
+- 21 pruebas clinicas adicionales aprobadas.
+- 138 pruebas aprobadas entre todos los modulos.
