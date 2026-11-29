@@ -1,8 +1,19 @@
-# 🐾 Happy Paws — Backend API
+# Happy Paws - Backend API
 
-API REST desarrollada para la gestión de productos y servicios veterinarios de Happy Paws, utilizando Node.js, Express, PostgreSQL y AWS Lambda.
+Happy Paws es una plataforma de gestion veterinaria desarrollada mediante dos servicios independientes con Java 21 y Spring Boot, integrados con React, Amazon RDS PostgreSQL, Docker y AWS EC2.
 
-Proyecto académico correspondiente a la asignatura DSY1104.
+El sistema incorpora autenticacion JWT, control de acceso por roles, administracion de usuarios, catalogo, citas veterinarias, fichas clinicas, historial de mascotas, vacunacion y reportes.
+
+Node.js, Express y AWS Lambda se conservan como implementaciones complementarias de las guias de aprendizaje.
+
+Proyecto academico DSY1104 - Desarrollo Fullstack II, Evaluacion Parcial 3.
+
+## Enlaces principales
+
+- Frontend: https://35.175.2.192/
+- Swagger principal: https://35.175.2.192/api/docs/
+- Swagger clinico: https://35.175.2.192/api/v1/clinica/docs/
+- Repositorio frontend: https://github.com/ervin-millanguir/veterinaria_Happy_Pawss_fronten
 
 ## 1. Tecnologías utilizadas
 
