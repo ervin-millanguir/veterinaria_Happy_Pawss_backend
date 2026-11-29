@@ -94,6 +94,15 @@ const especificacionUnificada = {
   }
 };
 
+// Metadatos del catálogo compartido con React (Guía 20).
+for (const [tipo, extras] of Object.entries({
+  Producto: ['codigo','categoria','principioActivo','presentacion','especie'],
+  Servicio: ['codigo','categoria','especie','duracion','observaciones']
+})) {
+  for (const campo of extras) {
+    especificacionUnificada.components.schemas[tipo].properties[campo] = { type: 'string', maxLength: 1000 };
+  }
+}
 // Mantener rutas anteriores y documentar el contrato versionado.
 for (const [ruta, definicion] of Object.entries(especificacionUnificada.paths)) {
   if (!ruta.startsWith('/api/')) continue;
