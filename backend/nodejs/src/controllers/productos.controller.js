@@ -1,6 +1,11 @@
 const productosService = require("../services/productos.service");
 
+const camposExtra = ["codigo", "categoria", "principioActivo", "presentacion", "especie"];
+const extrasValidos = datos => camposExtra.every(k => datos[k] === undefined || (typeof datos[k] === "string" && datos[k].length <= 1000));
+const extras = datos => Object.fromEntries(camposExtra.filter(k => datos[k] !== undefined).map(k => [k, k === "codigo" && !datos[k].trim() ? null : datos[k].trim()]));
+
 const manejarError = (res, error) => {
+  if (error.code === "23505" || error.code === "23503") return res.status(409).json({ mensaje: "Código duplicado o registro relacionado con otros datos" });
   console.error("Error en productos:", error.message);
 
   return res.status(500).json({
@@ -45,9 +50,10 @@ const buscarPorId = async (req, res) => {
 };
 
 const crear = async (req, res) => {
-  const { nombre, precio, stock } = req.body;
+  const { nombre, precio, stock } = req.body || {};
 
   if (
+    !extrasValidos(req.body || {}) ||
     typeof nombre !== "string" ||
     !nombre.trim() ||
     typeof precio !== "number" ||
@@ -63,6 +69,7 @@ const crear = async (req, res) => {
 
   try {
     const producto = await productosService.crear({
+      ...extras(req.body || {}),
       nombre: nombre.trim(),
       precio,
       stock,
@@ -75,9 +82,10 @@ const crear = async (req, res) => {
 };
 
 const actualizar = async (req, res) => {
-  const { nombre, precio, stock } = req.body;
+  const { nombre, precio, stock } = req.body || {};
 
   if (
+    !extrasValidos(req.body || {}) ||
     (nombre !== undefined &&
       (typeof nombre !== "string" || !nombre.trim())) ||
     (precio !== undefined &&
@@ -100,6 +108,7 @@ const actualizar = async (req, res) => {
 
   try {
     const producto = await productosService.actualizar(req.params.id, {
+      ...extras(req.body || {}),
       ...(nombre !== undefined && { nombre: nombre.trim() }),
       ...(precio !== undefined && { precio }),
       ...(stock !== undefined && { stock }),

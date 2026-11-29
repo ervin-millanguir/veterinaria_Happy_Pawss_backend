@@ -962,3 +962,31 @@ test("JWT vigente revalida cambios de rol y desactivacion de cuenta", async () =
   assert.equal((await request("/api/auth/me", "GET", undefined, token)).status, 401);
   assert.equal((await request("/api/v1/citas", "GET", undefined, token)).status, 401);
 });
+
+
+// Guía 20: persistencia de los metadatos originales del catálogo.
+test("Producto API v1 conserva metadata y rechaza codigo duplicado", async () => {
+  const codigo = randomUUID();
+  const datos = { nombre: "Producto metadata", precio: 4500, stock: 3, codigo, categoria: "Prueba", principioActivo: "Ingrediente", presentacion: "Unidad", especie: "Perro" };
+  const r = await request("/api/v1/productos", "POST", datos, adminToken);
+  if (r.status === 201) productosPrueba.push(r.body.id);
+  assert.equal(r.status, 201);
+  const id = r.body.id;
+  const consulta = await request(`/api/v1/productos/${id}`, "GET");
+  for (const [k,v] of Object.entries(datos)) assert.equal(consulta.body[k], v);
+  const duplicado = await request("/api/v1/productos", "POST", datos, adminToken);
+  if (duplicado.status === 201) productosPrueba.push(duplicado.body.id);
+  assert.equal(duplicado.status, 409);
+  const cambio = await request(`/api/v1/productos/${id}`, "PUT", { categoria: "Nueva" }, adminToken);
+  assert.equal(cambio.status, 200); assert.equal(cambio.body.categoria, "Nueva"); assert.equal(cambio.body.codigo, codigo);
+});
+test("Servicio API v1 conserva codigo, especie, duracion y observaciones", async () => {
+  const datos = { nombre: "Servicio metadata", descripcion: "Prueba", precio: 10000, codigo: randomUUID(), categoria: "Consultas", especie: "Gato", duracion: "30 min", observaciones: "Control" };
+  const r = await request("/api/v1/servicios", "POST", datos, adminToken);
+  if (r.status === 201) serviciosPrueba.push(r.body.id);
+  assert.equal(r.status, 201);
+  const consulta = await request(`/api/v1/servicios/${r.body.id}`, "GET");
+  for (const [k,v] of Object.entries(datos)) assert.equal(consulta.body[k], v);
+  const cambio = await request(`/api/v1/servicios/${r.body.id}`, "PUT", { duracion: "45 min" }, adminToken);
+  assert.equal(cambio.status, 200); assert.equal(cambio.body.duracion, "45 min"); assert.equal(cambio.body.codigo, datos.codigo);
+});

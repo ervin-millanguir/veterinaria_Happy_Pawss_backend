@@ -726,3 +726,19 @@ corresponden al historial del desarrollo.
 
 - [Despliegue Guía 19](docs/guia19-despliegue-aws.md)
 - [Evidencias Guía 19](evidencias/guia19/)
+
+
+## Guía 20 — Integración del catálogo con RDS
+
+- Ampliación del modelo de productos y servicios.
+- Migración del catálogo original a PostgreSQL.
+- 23 productos y 32 servicios tras la importación.
+- Compatibilidad con API REST v1.
+- Integración con React y Axios.
+- 35 pruebas automatizadas aprobadas.
+
+### Migraciones y evidencias
+
+- [Migración SQL](backend/nodejs/database/catalogo_guia20.sql)
+- [Carga del catálogo](backend/nodejs/database/catalogo_datos_guia20.sql)
+- [Pruebas automatizadas](evidencias/guia20/pruebas-backend.txt)
