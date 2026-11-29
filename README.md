@@ -12,7 +12,7 @@ Proyecto académico correspondiente a la asignatura DSY1104.
 - JavaScript.
 - AWS EC2 (Ubuntu).
 - AWS Lambda.
-- Amazon RDS PostgreSQL (integración pendiente).
+- Amazon RDS PostgreSQL (integración validada).
 - Git y GitHub.
 - Node.js Test Runner.
 - Postman.
@@ -184,7 +184,7 @@ Respuesta esperada:
 | GET | `/api/productos` | Consultar productos |
 | POST | `/api/productos` | Registrar producto |
 
-Estas rutas se encuentran implementadas y verificadas localmente. Su disponibilidad mediante una Function URL de AWS está pendiente de configuración.
+Estas rutas se encuentran implementadas y verificadas localmente. Su disponibilidad mediante Function URL HTTPS con AWS_IAM fue verificada.
 
 ## 6. Base de datos
 
@@ -275,7 +275,7 @@ Se generó localmente el archivo `happy-paws-lambda.zip`, que contiene:
 
 El paquete no contiene el archivo `.env` y se encuentra excluido del repositorio mediante `.gitignore`.
 
-Su carga y ejecución en AWS están pendientes.
+Su carga y ejecución en AWS fueron verificadas correctamente.
 
 ## 9. Validación cruzada entre Express y Lambda
 
@@ -686,3 +686,23 @@ Implementación y despliegue de una API REST con Java 21, Maven y Spring Boot. I
 
 - [Documentación de la Guía 17](docs/guia17-springboot.md)
 - [Evidencias de funcionamiento](evidencias/guia17/)
+
+
+## Guía 18 — Despliegue e integración en AWS
+
+Express y AWS Lambda desplegados y conectados a una
+base de datos compartida Amazon RDS PostgreSQL.
+
+- Express EP3 operativo en el puerto 3001 mediante systemd.
+- Lambda con Function URL HTTPS y autenticación AWS IAM.
+- Integración bidireccional de productos verificada.
+- Autenticación JWT para operaciones protegidas de Express.
+- Auditoría NPM final: 0 vulnerabilidades detectadas.
+
+Los apartados anteriores sobre dificultades de despliegue
+corresponden al historial del desarrollo.
+
+### Documentación y evidencias
+
+- [Documentación Guía 18](docs/guia18-express-lambda-rds.md)
+- [Evidencias Guía 18](evidencias/guia18/)
