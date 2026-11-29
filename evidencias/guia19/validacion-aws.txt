@@ -1,0 +1,9 @@
+=== VALIDACION GUIA 19 EN AWS ===
+POST /auth/login HTTP 200
+GET /auth/me HTTP 200
+GET /usuarios HTTP 200
+Usuarios encontrados: 1
+GET /citas HTTP 200
+Citas encontradas: 0
+Credenciales y JWT excluidos de la evidencia
+VALIDACION AWS COMPLETADA

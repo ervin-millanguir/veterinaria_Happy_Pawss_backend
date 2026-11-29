@@ -175,6 +175,13 @@ const actualizar = async (req, res) => {
     });
   }
 
+  if (administrador && Number(req.usuario.id) === id &&
+      (activo === false || (rol !== undefined && !esAdministrador(rol)))) {
+    return res.status(409).json({
+      mensaje: "No puedes desactivar tu cuenta ni quitarte el rol administrativo"
+    });
+  }
+
   try {
     const usuario = await service.actualizar(id, {
       nombre: nombre?.trim(),

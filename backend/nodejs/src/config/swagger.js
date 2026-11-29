@@ -44,7 +44,7 @@ p['/usuarios'] = {
 };
 p['/usuarios/{id}'] = {
  get:{tags:['Usuarios'],summary:'Consultar cuenta propia o cualquier cuenta como admin',security:[{bearerAuth:[]}],parameters:idparam,responses:{200:out('Usuario'),401:out('Sin JWT'),403:out('Cuenta ajena'),404:out('No existe')}},
- put:{tags:['Usuarios'],summary:'Actualizar usuario; solo admin cambia rol o activo',security:[{bearerAuth:[]}],parameters:idparam,requestBody:body('EditarUsuario'),responses:{200:out('Actualizado'),403:out('Sin permiso'),409:out('Correo repetido')}},
+ put:{tags:['Usuarios'],summary:'Actualizar usuario; solo admin cambia rol o activo, sin autodesactivación ni autopérdida del rol',security:[{bearerAuth:[]}],parameters:idparam,requestBody:body('EditarUsuario'),responses:{200:out('Actualizado'),403:out('Sin permiso'),409:out('Correo repetido')}},
  delete:{tags:['Usuarios'],summary:'Desactivar usuario (baja lógica, solo admin)',security:[{bearerAuth:[]}],parameters:idparam,responses:{204:out('Desactivado'),403:out('No autorizado'),404:out('No existe')}}
 };
 for (const [recurso,sch] of [['productos','Producto'],['servicios','Servicio']]) {
@@ -93,6 +93,16 @@ const especificacionUnificada = {
     ...rutasEP3
   }
 };
+
+// Mantener rutas anteriores y documentar el contrato versionado.
+for (const [ruta, definicion] of Object.entries(especificacionUnificada.paths)) {
+  if (!ruta.startsWith('/api/')) continue;
+  const versionada = JSON.parse(JSON.stringify(definicion));
+  for (const operacion of Object.values(versionada)) {
+    if (operacion && operacion.operationId) operacion.operationId += '_v1';
+  }
+  especificacionUnificada.paths[ruta.replace(/^\/api\//, '/api/v1/')] = versionada;
+}
 
 module.exports = {
   swaggerUi,

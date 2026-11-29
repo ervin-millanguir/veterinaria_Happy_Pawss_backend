@@ -912,3 +912,53 @@ test("Rechazar JWT sin expiración, con emisor o audiencia incorrectos", async (
     assert.equal(respuesta.status, 401);
   }
 });
+
+// Regresiones de seguridad y compatibilidad - Guia 19.
+test("Recepcionista gestiona citas sin administrar usuarios", async () => {
+  const token = await crearUsuarioPrueba("recepcionista");
+  assert.equal((await request("/api/citas", "GET", undefined, token)).status, 200);
+  const consulta = await request(`/api/citas/${citaPruebaId}`, "GET", undefined, token);
+  assert.equal(consulta.status, 200);
+  const cambio = await request(`/api/citas/${citaPruebaId}/estado`, "PATCH",
+    { estado: "Atendida" }, token);
+  assert.equal(cambio.status, 200);
+  assert.equal(cambio.body.estado, "Atendida");
+  assert.equal((await request("/api/usuarios", "GET", undefined, token)).status, 403);
+  assert.equal((await request("/api/citas", "POST", datosCitaPrueba(), token)).status, 403);
+});
+
+test("API v1 conserva rutas, autenticacion y documentacion anteriores", async () => {
+  for (const ruta of ["health", "saludo", "productos", "servicios"]) {
+    assert.equal((await request(`/api/${ruta}`, "GET")).status, 200);
+    assert.equal((await request(`/api/v1/${ruta}`, "GET")).status, 200);
+  }
+  assert.equal((await request("/api/v1/usuarios", "GET")).status, 401);
+  assert.equal((await request("/api/v1/usuarios", "GET", undefined, clienteToken)).status, 403);
+  assert.equal((await request("/api/v1/usuarios", "GET", undefined, adminToken)).status, 200);
+  const doc = await request("/api/v1/docs.json", "GET");
+  assert.equal(doc.status, 200);
+  for (const ruta of Object.keys(doc.body.paths).filter(p => p.startsWith("/api/") && !p.startsWith("/api/v1/"))) {
+    assert.ok(doc.body.paths[ruta.replace(/^\/api\//, "/api/v1/")]);
+  }
+  assert.ok(doc.body.paths["/api/v1/auth/login"]);
+});
+
+test("Administrador no puede desactivarse ni perder su rol mediante PUT", async () => {
+  const id = jwt.decode(adminToken).sub;
+  assert.equal((await request(`/api/usuarios/${id}`, "PUT", { activo: false }, adminToken)).status, 409);
+  assert.equal((await request(`/api/usuarios/${id}`, "PUT", { rol: "CLIENTE" }, adminToken)).status, 409);
+  assert.equal((await request(`/api/usuarios/${id}`, "DELETE", undefined, adminToken)).status, 409);
+  assert.equal((await request("/api/auth/me", "GET", undefined, adminToken)).status, 200);
+});
+
+test("JWT vigente revalida cambios de rol y desactivacion de cuenta", async () => {
+  const token = await crearUsuarioPrueba("CLIENTE");
+  const id = jwt.decode(token).sub;
+  assert.equal((await request("/api/citas", "GET", undefined, token)).status, 403);
+  assert.equal((await request(`/api/v1/usuarios/${id}`, "PUT", { rol: "recepcionista" }, adminToken)).status, 200);
+  assert.equal((await request("/api/v1/citas", "GET", undefined, token)).status, 200);
+  assert.equal((await request("/api/usuarios", "GET", undefined, token)).status, 403);
+  assert.equal((await request(`/api/usuarios/${id}`, "DELETE", undefined, adminToken)).status, 204);
+  assert.equal((await request("/api/auth/me", "GET", undefined, token)).status, 401);
+  assert.equal((await request("/api/v1/citas", "GET", undefined, token)).status, 401);
+});

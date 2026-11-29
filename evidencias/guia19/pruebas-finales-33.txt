@@ -1,0 +1,212 @@
+
+> happy-paws-backend@1.0.0 test
+> node --env-file=.env.test --test
+
+TAP version 13
+# Subtest: GET /api/saludo responde correctamente
+ok 1 - GET /api/saludo responde correctamente
+  ---
+  duration_ms: 1143.420057
+  type: 'test'
+  ...
+# Subtest: CRUD completo de productos
+ok 2 - CRUD completo de productos
+  ---
+  duration_ms: 106.163094
+  type: 'test'
+  ...
+# Subtest: Validacion de producto invalido
+ok 3 - Validacion de producto invalido
+  ---
+  duration_ms: 10.335529
+  type: 'test'
+  ...
+# Subtest: CRUD completo de servicios
+ok 4 - CRUD completo de servicios
+  ---
+  duration_ms: 67.96653
+  type: 'test'
+  ...
+# Subtest: Validacion de servicio invalido
+ok 5 - Validacion de servicio invalido
+  ---
+  duration_ms: 8.869664
+  type: 'test'
+  ...
+# Subtest: Rechazar solicitud sin token
+ok 6 - Rechazar solicitud sin token
+  ---
+  duration_ms: 6.351541
+  type: 'test'
+  ...
+# Subtest: Rechazar token invalido
+ok 7 - Rechazar token invalido
+  ---
+  duration_ms: 7.067602
+  type: 'test'
+  ...
+# Subtest: Impedir que un cliente registre productos
+ok 8 - Impedir que un cliente registre productos
+  ---
+  duration_ms: 7.054478
+  type: 'test'
+  ...
+# Subtest: Registrar usuario correctamente
+ok 9 - Registrar usuario correctamente
+  ---
+  duration_ms: 323.007474
+  type: 'test'
+  ...
+# Subtest: Rechazar correo duplicado
+ok 10 - Rechazar correo duplicado
+  ---
+  duration_ms: 25.344942
+  type: 'test'
+  ...
+# Subtest: Rechazar RUT duplicado
+ok 11 - Rechazar RUT duplicado
+  ---
+  duration_ms: 18.699204
+  type: 'test'
+  ...
+# Subtest: Rechazar registro con datos invalidos
+ok 12 - Rechazar registro con datos invalidos
+  ---
+  duration_ms: 7.394014
+  type: 'test'
+  ...
+# Subtest: Iniciar sesion correctamente
+ok 13 - Iniciar sesion correctamente
+  ---
+  duration_ms: 320.781466
+  type: 'test'
+  ...
+# Subtest: Rechazar contrasena incorrecta
+ok 14 - Rechazar contrasena incorrecta
+  ---
+  duration_ms: 288.629739
+  type: 'test'
+  ...
+# Subtest: Consultar perfil autenticado
+ok 15 - Consultar perfil autenticado
+  ---
+  duration_ms: 9.365728
+  type: 'test'
+  ...
+# Subtest: Rechazar token expirado
+ok 16 - Rechazar token expirado
+  ---
+  duration_ms: 5.091613
+  type: 'test'
+  ...
+# Subtest: Registrar cita veterinaria correctamente
+ok 17 - Registrar cita veterinaria correctamente
+  ---
+  duration_ms: 112.022331
+  type: 'test'
+  ...
+# Subtest: Rechazar cita con horario ocupado
+ok 18 - Rechazar cita con horario ocupado
+  ---
+  duration_ms: 18.264831
+  type: 'test'
+  ...
+# Subtest: Consultar citas propias correctamente
+ok 19 - Consultar citas propias correctamente
+  ---
+  duration_ms: 31.443938
+  type: 'test'
+  ...
+# Subtest: Impedir acceso a citas de otro cliente
+ok 20 - Impedir acceso a citas de otro cliente
+  ---
+  duration_ms: 11.995164
+  type: 'test'
+  ...
+# Subtest: Permitir al administrador actualizar una cita
+ok 21 - Permitir al administrador actualizar una cita
+  ---
+  duration_ms: 13.755992
+  type: 'test'
+  ...
+# Subtest: Impedir que un cliente actualice una cita
+ok 22 - Impedir que un cliente actualice una cita
+  ---
+  duration_ms: 5.080875
+  type: 'test'
+  ...
+# Subtest: Listar usuarios requiere rol administrador
+ok 23 - Listar usuarios requiere rol administrador
+  ---
+  duration_ms: 11.426
+  type: 'test'
+  ...
+# Subtest: Crear usuario administrativo conserva RUT y teléfono
+ok 24 - Crear usuario administrativo conserva RUT y teléfono
+  ---
+  duration_ms: 329.151676
+  type: 'test'
+  ...
+# Subtest: Usuario actualiza datos propios sin perder RUT
+ok 25 - Usuario actualiza datos propios sin perder RUT
+  ---
+  duration_ms: 23.305837
+  type: 'test'
+  ...
+# Subtest: Administrador actualiza rol y desactiva usuario
+ok 26 - Administrador actualiza rol y desactiva usuario
+  ---
+  duration_ms: 19.805116
+  type: 'test'
+  ...
+# Subtest: Ruta EP3 registra usuario con rol de dueño sin RUT ni teléfono
+ok 27 - Ruta EP3 registra usuario con rol de dueño sin RUT ni teléfono
+  ---
+  duration_ms: 950.372267
+  type: 'test'
+  ...
+# Subtest: Swagger responde en las rutas anterior y EP3
+ok 28 - Swagger responde en las rutas anterior y EP3
+  ---
+  duration_ms: 35.220419
+  type: 'test'
+  ...
+# Subtest: Rechazar JWT sin expiración, con emisor o audiencia incorrectos
+ok 29 - Rechazar JWT sin expiración, con emisor o audiencia incorrectos
+  ---
+  duration_ms: 17.089365
+  type: 'test'
+  ...
+# Subtest: Recepcionista gestiona citas sin administrar usuarios
+ok 30 - Recepcionista gestiona citas sin administrar usuarios
+  ---
+  duration_ms: 361.253812
+  type: 'test'
+  ...
+# Subtest: API v1 conserva rutas, autenticacion y documentacion anteriores
+ok 31 - API v1 conserva rutas, autenticacion y documentacion anteriores
+  ---
+  duration_ms: 43.174054
+  type: 'test'
+  ...
+# Subtest: Administrador no puede desactivarse ni perder su rol mediante PUT
+ok 32 - Administrador no puede desactivarse ni perder su rol mediante PUT
+  ---
+  duration_ms: 21.437521
+  type: 'test'
+  ...
+# Subtest: JWT vigente revalida cambios de rol y desactivacion de cuenta
+ok 33 - JWT vigente revalida cambios de rol y desactivacion de cuenta
+  ---
+  duration_ms: 344.005058
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5316.961953
