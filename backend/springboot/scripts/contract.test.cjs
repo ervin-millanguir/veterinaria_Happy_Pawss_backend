@@ -109,7 +109,7 @@ before(async () => {
   clienteToken = await crearUsuarioPrueba("CLIENTE");
   segundoClienteToken = await crearUsuarioPrueba("CLIENTE");
 
-  baseURL = "http://127.0.0.1:8081";
+  baseURL = "http://127.0.0.1:18081";
 });
 
 // ========================================
@@ -213,7 +213,7 @@ test("CRUD completo de productos", async () => {
 
   const id = crear.body.id;
 
-  const buscar = await request(`/api/productos/${id}`);
+  const buscar = await request(`/api/productos/${id}`, "GET", undefined, adminToken);
 
   assert.equal(buscar.status, 200);
   assert.equal(buscar.body.id, id);
@@ -237,7 +237,7 @@ test("CRUD completo de productos", async () => {
 
   assert.equal(eliminar.status, 200);
 
-  const inexistente = await request(`/api/productos/${id}`);
+  const inexistente = await request(`/api/productos/${id}`, "GET", undefined, adminToken);
 
   assert.equal(inexistente.status, 404);
 });
@@ -276,7 +276,7 @@ test("CRUD completo de servicios", async () => {
 
   const id = crear.body.id;
 
-  const buscar = await request(`/api/servicios/${id}`);
+  const buscar = await request(`/api/servicios/${id}`, "GET", undefined, adminToken);
 
   assert.equal(buscar.status, 200);
   assert.equal(buscar.body.id, id);
@@ -300,7 +300,7 @@ test("CRUD completo de servicios", async () => {
 
   assert.equal(eliminar.status, 200);
 
-  const inexistente = await request(`/api/servicios/${id}`);
+  const inexistente = await request(`/api/servicios/${id}`, "GET", undefined, adminToken);
 
   assert.equal(inexistente.status, 404);
 });
@@ -922,13 +922,19 @@ test("Recepcionista gestiona citas sin administrar usuarios", async () => {
 });
 
 test("API v1 conserva rutas, autenticacion y documentacion anteriores", async () => {
-  for (const ruta of ["health", "saludo", "productos", "servicios"]) {
+  for (const ruta of ["health", "saludo"]) {
     assert.equal((await request(`/api/${ruta}`, "GET")).status, 200);
     assert.equal((await request(`/api/v1/${ruta}`, "GET")).status, 200);
   }
   assert.equal((await request("/api/v1/usuarios", "GET")).status, 401);
   assert.equal((await request("/api/v1/usuarios", "GET", undefined, clienteToken)).status, 403);
   assert.equal((await request("/api/v1/usuarios", "GET", undefined, adminToken)).status, 200);
+  for (const prefijo of ["/api", "/api/v1"]) {
+    for (const recurso of ["productos", "servicios"]) {
+      assert.equal((await request(`${prefijo}/${recurso}`)).status, 401);
+      assert.equal((await request(`${prefijo}/${recurso}`, "GET", undefined, clienteToken)).status, 200);
+    }
+  }
   const doc = await request("/api/v1/docs.json", "GET");
   assert.equal(doc.status, 200);
   for (const ruta of Object.keys(doc.body.paths).filter(p => p.startsWith("/api/") && !p.startsWith("/api/v1/"))) {
@@ -966,7 +972,7 @@ test("Producto API v1 conserva metadata y rechaza codigo duplicado", async () =>
   if (r.status === 201) productosPrueba.push(r.body.id);
   assert.equal(r.status, 201);
   const id = r.body.id;
-  const consulta = await request(`/api/v1/productos/${id}`, "GET");
+  const consulta = await request(`/api/v1/productos/${id}`, "GET", undefined, clienteToken);
   for (const [k,v] of Object.entries(datos)) assert.equal(consulta.body[k], v);
   const duplicado = await request("/api/v1/productos", "POST", datos, adminToken);
   if (duplicado.status === 201) productosPrueba.push(duplicado.body.id);
@@ -979,8 +985,30 @@ test("Servicio API v1 conserva codigo, especie, duracion y observaciones", async
   const r = await request("/api/v1/servicios", "POST", datos, adminToken);
   if (r.status === 201) serviciosPrueba.push(r.body.id);
   assert.equal(r.status, 201);
-  const consulta = await request(`/api/v1/servicios/${r.body.id}`, "GET");
+  const consulta = await request(`/api/v1/servicios/${r.body.id}`, "GET", undefined, clienteToken);
   for (const [k,v] of Object.entries(datos)) assert.equal(consulta.body[k], v);
   const cambio = await request(`/api/v1/servicios/${r.body.id}`, "PUT", { duracion: "45 min" }, adminToken);
   assert.equal(cambio.status, 200); assert.equal(cambio.body.duracion, "45 min"); assert.equal(cambio.body.codigo, datos.codigo);
+});
+
+
+test("Reagendar cita con recepcionista y mostrar horario actualizado al cliente", async () => {
+  const token = await crearUsuarioPrueba("recepcionista");
+  const cita = await request("/api/v1/citas", "POST", {...datosCitaPrueba(), hora:"11:30"}, clienteToken);
+  assert.equal(cita.status, 201);
+  const ruta = `/api/v1/citas/${cita.body.id}/horario`;
+  const horario = {fecha:fechaFutura, hora:"12:30"};
+  assert.equal((await request(ruta,"PATCH",horario)).status,401);
+  assert.equal((await request(ruta,"PATCH",horario,clienteToken)).status,403);
+  assert.equal((await request(ruta,"PATCH",{fecha:"2000-01-01",hora:"12:30"},token)).status,400);
+  const cambio=await request(ruta,"PATCH",horario,token);
+  assert.equal(cambio.status,200); assert.equal(cambio.body.estado,"Confirmada");
+  assert.equal(cambio.body.hora.slice(0,5),"12:30");
+  const propio=await request(`/api/v1/citas/${cita.body.id}`,"GET",undefined,clienteToken);
+  assert.equal(propio.body.hora.slice(0,5),"12:30");
+  const otra=await request("/api/v1/citas","POST",{...datosCitaPrueba(),hora:"13:30"},segundoClienteToken);
+  assert.equal(otra.status,201);
+  assert.equal((await request(ruta,"PATCH",{fecha:fechaFutura,hora:"13:30"},token)).status,409);
+  assert.equal((await request(`/api/v1/citas/${cita.body.id}/estado`,"PATCH",{estado:"Cancelada"},token)).status,200);
+  assert.equal((await request(ruta,"PATCH",horario,token)).status,409);
 });

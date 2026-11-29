@@ -39,7 +39,7 @@ public class SecurityConfig {
         .authorizeHttpRequests(a->a
             .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
             .requestMatchers(org.springframework.http.HttpMethod.OPTIONS,"/**").permitAll()
-            .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/health","/api/v1/health","/api/saludo","/api/v1/saludo","/api/productos","/api/productos/*","/api/v1/productos","/api/v1/productos/*","/api/servicios","/api/servicios/*","/api/v1/servicios","/api/v1/servicios/*","/api/docs","/api/docs/","/api/docs.json","/api/v1/docs.json","/api-docs","/api-docs/","/api-docs.json","/api/swagger-assets/**","/api/swagger-init.js").permitAll()
+            .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/health","/api/v1/health","/api/saludo","/api/v1/saludo","/api/docs","/api/docs/","/api/docs.json","/api/v1/docs.json","/api-docs","/api-docs/","/api-docs.json","/api/swagger-assets/**","/api/swagger-init.js").permitAll()
             .requestMatchers(org.springframework.http.HttpMethod.POST,"/api/auth/login","/api/v1/auth/login","/api/auth/registro","/api/v1/auth/registro","/api/auth/register","/api/v1/auth/register","/api/eco","/api/v1/eco").permitAll()
             .anyRequest().authenticated())
         .exceptionHandling(e->e.authenticationEntryPoint((req,res,ex)->ApiFilter.fail(res,401,"Se requiere un JWT válido")))
@@ -58,7 +58,7 @@ public class SecurityConfig {
                 Window w=attempts.compute(req.getRemoteAddr(),(k,v)->v==null?new Window(now,1):new Window(v.start(),v.count()+1));
                 if(w.count()>10){fail(res,429,"Demasiados intentos. Inténtalo nuevamente en 15 minutos");return;}
             }
-            boolean pub=method.equals("OPTIONS") || !path.startsWith("/api/") || (method.equals("GET") && (path.matches("/api/(productos|servicios)(/[^/]+)?") || path.equals("/api/health") || path.equals("/api/saludo") || path.equals("/api/docs.json") || path.equals("/api/docs") || path.startsWith("/api/docs/") || path.startsWith("/api/swagger-assets/") || path.equals("/api/swagger-init.js"))) || (method.equals("POST") && List.of("/api/auth/login","/api/auth/register","/api/auth/registro","/api/eco").contains(path));
+            boolean pub=method.equals("OPTIONS") || !path.startsWith("/api/") || (method.equals("GET") && (path.equals("/api/health") || path.equals("/api/saludo") || path.equals("/api/docs.json") || path.equals("/api/docs") || path.startsWith("/api/docs/") || path.startsWith("/api/swagger-assets/") || path.equals("/api/swagger-init.js"))) || (method.equals("POST") && List.of("/api/auth/login","/api/auth/register","/api/auth/registro","/api/eco").contains(path));
             if(!pub){
                 String header=req.getHeader("Authorization");
                 if(header==null || !header.matches("(?i)^Bearer\\s+\\S+$")){fail(res,401,"Se requiere un JWT válido");return;}
