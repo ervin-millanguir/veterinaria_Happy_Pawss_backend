@@ -706,3 +706,23 @@ corresponden al historial del desarrollo.
 
 - [Documentación Guía 18](docs/guia18-express-lambda-rds.md)
 - [Evidencias Guía 18](evidencias/guia18/)
+
+
+## Guía 19 — Seguridad y despliegue AWS
+
+- Autenticación JWT y BCrypt.
+- CRUD de usuarios y desactivación lógica.
+- Administrador, recepcionista y dueño de mascota.
+- Gestión de citas veterinarias.
+- Revalidación de sesiones y permisos.
+- API versionada mediante /api/v1.
+- Compatibilidad con las rutas anteriores.
+- Swagger con 30 rutas documentadas.
+- 33 pruebas automatizadas aprobadas.
+- Validación autenticada exitosa en AWS.
+- Auditoría NPM: 0 vulnerabilidades detectadas.
+
+### Documentación y evidencias
+
+- [Despliegue Guía 19](docs/guia19-despliegue-aws.md)
+- [Evidencias Guía 19](evidencias/guia19/)

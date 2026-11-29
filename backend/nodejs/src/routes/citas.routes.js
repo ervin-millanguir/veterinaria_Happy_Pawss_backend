@@ -121,7 +121,7 @@ router.get(
  * /api/citas:
  *   get:
  *     summary: Consultar todas las citas
- *     description: Disponible únicamente para administradores.
+ *     description: Disponible para administradores y recepcionistas.
  *     tags: [Citas]
  *     security:
  *       - bearerAuth: []
@@ -138,7 +138,7 @@ router.get(
 router.get(
   "/",
   autenticar,
-  autorizarRoles("ADMIN"),
+  autorizarRoles("ADMIN", "RECEPCIONISTA"),
   citasController.listar
 );
 
@@ -147,7 +147,7 @@ router.get(
  * /api/citas/{id}:
  *   get:
  *     summary: Consultar una cita por ID
- *     description: El cliente consulta sus propias citas y el administrador puede consultar todas.
+ *     description: El cliente consulta sus propias citas; administradores y recepcionistas pueden consultar todas.
  *     tags: [Citas]
  *     security:
  *       - bearerAuth: []
@@ -175,7 +175,7 @@ router.get(
 router.get(
   "/:id",
   autenticar,
-  autorizarRoles("CLIENTE", "ADMIN"),
+  autorizarRoles("CLIENTE", "ADMIN", "RECEPCIONISTA"),
   validarId,
   verificarValidaciones,
   citasController.buscarPorId
@@ -186,7 +186,7 @@ router.get(
  * /api/citas/{id}/estado:
  *   patch:
  *     summary: Actualizar el estado de una cita
- *     description: Disponible únicamente para administradores.
+ *     description: Disponible para administradores y recepcionistas.
  *     tags: [Citas]
  *     security:
  *       - bearerAuth: []
@@ -228,7 +228,7 @@ router.get(
 router.patch(
   "/:id/estado",
   autenticar,
-  autorizarRoles("ADMIN"),
+  autorizarRoles("ADMIN", "RECEPCIONISTA"),
   validarId,
   validarEstado,
   verificarValidaciones,

@@ -41,23 +41,23 @@ const loginLimiter = rateLimit({
   }
 });
 
-app.get("/api/health", (_req, res) => {
+app.get(["/api/health", "/api/v1/health"], (_req, res) => {
   return res.status(200).json({
     status: "ok",
     servicio: "happy-paws"
   });
 });
 
-app.use("/api/auth/login", loginLimiter);
-app.use("/api/saludo", saludoRoutes);
-app.use("/api/productos", productosRoutes);
-app.use("/api/servicios", serviciosRoutes);
-app.use("/api/auth", authRoutes);
-app.use("/api/usuarios", usuariosRoutes);
-app.use("/api/citas", citasRoutes);
+app.use(["/api/auth/login", "/api/v1/auth/login"], loginLimiter);
+app.use(["/api/saludo", "/api/v1/saludo"], saludoRoutes);
+app.use(["/api/productos", "/api/v1/productos"], productosRoutes);
+app.use(["/api/servicios", "/api/v1/servicios"], serviciosRoutes);
+app.use(["/api/auth", "/api/v1/auth"], authRoutes);
+app.use(["/api/usuarios", "/api/v1/usuarios"], usuariosRoutes);
+app.use(["/api/citas", "/api/v1/citas"], citasRoutes);
 
 app.get(
-  ["/api-docs.json", "/api/docs.json"],
+  ["/api-docs.json", "/api/docs.json", "/api/v1/docs.json"],
   (_req, res) => res.json(esquema)
 );
 
