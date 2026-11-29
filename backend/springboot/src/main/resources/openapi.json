@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Happy Paws - API REST Spring Boot",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "Implementación Java, PostgreSQL y JWT. Rutas heredadas y versionadas."
   },
   "servers": [
@@ -337,6 +337,24 @@
       "Eco": {
         "type": "object",
         "properties": {}
+      },
+      "Horario": {
+        "type": "object",
+        "required": [
+          "fecha",
+          "hora"
+        ],
+        "properties": {
+          "fecha": {
+            "type": "string",
+            "format": "date"
+          },
+          "hora": {
+            "type": "string",
+            "pattern": "^[0-9]{2}:[0-9]{2}$",
+            "example": "14:30"
+          }
+        }
       }
     }
   },
@@ -790,8 +808,16 @@
           },
           "503": {
             "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante o inválido"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -850,6 +876,9 @@
           },
           "503": {
             "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante o inválido"
           }
         },
         "parameters": [
@@ -861,6 +890,11 @@
               "type": "integer",
               "minimum": 1
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       },
@@ -974,8 +1008,16 @@
           },
           "503": {
             "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante o inválido"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -1034,6 +1076,9 @@
           },
           "503": {
             "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante o inválido"
           }
         },
         "parameters": [
@@ -1045,6 +1090,11 @@
               "type": "integer",
               "minimum": 1
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       },
@@ -1794,8 +1844,16 @@
           },
           "503": {
             "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante o inválido"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -1854,6 +1912,9 @@
           },
           "503": {
             "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante o inválido"
           }
         },
         "parameters": [
@@ -1865,6 +1926,11 @@
               "type": "integer",
               "minimum": 1
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       },
@@ -1978,8 +2044,16 @@
           },
           "503": {
             "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante o inválido"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -2038,6 +2112,9 @@
           },
           "503": {
             "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante o inválido"
           }
         },
         "parameters": [
@@ -2049,6 +2126,11 @@
               "type": "integer",
               "minimum": 1
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       },
@@ -2347,6 +2429,122 @@
             }
           }
         }
+      }
+    },
+    "/api/citas/{id}/horario": {
+      "patch": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Reagendar y confirmar cita (administrador o recepcionista)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Horario"
+              }
+            }
+          }
+        },
+        "description": "Fecha y hora futuras en America/Santiago. Solo citas pendientes o confirmadas; retorna 409 si el horario está ocupado o la cita está cerrada."
+      }
+    },
+    "/api/v1/citas/{id}/horario": {
+      "patch": {
+        "tags": [
+          "Citas"
+        ],
+        "summary": "Reagendar y confirmar cita (administrador o recepcionista)",
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "404": {
+            "description": "Registro inexistente"
+          },
+          "409": {
+            "description": "Conflicto o registro duplicado"
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "401": {
+            "description": "JWT faltante, inválido o credenciales incorrectas"
+          },
+          "403": {
+            "description": "Permisos insuficientes"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Horario"
+              }
+            }
+          }
+        },
+        "description": "Fecha y hora futuras en America/Santiago. Solo citas pendientes o confirmadas; retorna 409 si el horario está ocupado o la cita está cerrada."
       }
     }
   }

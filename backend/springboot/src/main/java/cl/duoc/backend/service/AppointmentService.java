@@ -16,4 +16,16 @@ public class AppointmentService {
         try{String d=text(b,"fecha",10,10),t=text(b,"hora",5,5);if(!d.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")||!t.matches("[0-9]{2}:[0-9]{2}"))throw new IllegalArgumentException();date=LocalDate.parse(d);time=LocalTime.parse(t);if(date.isBefore(LocalDate.now(ZoneId.of("America/Santiago"))))throw new IllegalArgumentException();}catch(Exception e){throw ApiError.bad("Fecha u hora inválida");}
         if(db.one("SELECT id FROM servicios WHERE id=?",service)==null)throw ApiError.missing("El usuario o servicio no existe");return get(Store.id(db.one("INSERT INTO citas(usuario_id,servicio_id,nombre_mascota,especie,fecha,hora,motivo) VALUES(?,?,?,?,?,?,?) RETURNING id",user,service,name,species,date,time,reason)));}
     public Object state(int id,Map<String,Object>b){String state=text(b,"estado",1,20);if(!Set.of("Pendiente","Confirmada","Cancelada","Atendida").contains(state))throw ApiError.bad("Estado de cita inválido");if(db.update("UPDATE citas SET estado=? WHERE id=?",state,id)==0)throw ApiError.missing("Cita no encontrada");return get(id);}
+    public Object reschedule(int id,Map<String,Object>b){
+        LocalDate date; LocalTime time;
+        try {
+            String d=text(b,"fecha",10,10), t=text(b,"hora",5,5);
+            if(!d.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}")||!t.matches("[0-9]{2}:[0-9]{2}"))throw new IllegalArgumentException();
+            date=LocalDate.parse(d); time=LocalTime.parse(t);
+            if(!LocalDateTime.of(date,time).isAfter(LocalDateTime.now(ZoneId.of("America/Santiago"))))throw new IllegalArgumentException();
+        } catch(Exception e){throw ApiError.bad("El nuevo horario debe ser válido y futuro");}
+        int updated=db.update("UPDATE citas SET fecha=?,hora=?,estado='Confirmada' WHERE id=? AND estado IN ('Pendiente','Confirmada')",date,time,id);
+        if(updated==0){get(id);throw ApiError.conflict("Solo se pueden reagendar citas pendientes o confirmadas");}
+        return get(id);
+    }
 }

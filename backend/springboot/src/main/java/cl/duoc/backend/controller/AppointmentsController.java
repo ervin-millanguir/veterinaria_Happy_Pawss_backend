@@ -16,4 +16,5 @@ public class AppointmentsController {
     @GetMapping("/mis-citas") public Object mine(HttpServletRequest req){Access.require(req,"CLIENTE");return appointments.list(Access.id(req));}
     @GetMapping("/{id}") public Object get(HttpServletRequest req,@PathVariable("id") String value){Access.require(req,"ADMIN","RECEPCIONISTA","CLIENTE");var c=appointments.get(id(value));if(Access.role(Access.user(req).get("rol")).equals("CLIENTE")&&((Number)c.get("usuarioId")).intValue()!=Access.id(req))throw ApiError.forbidden("No tienes permiso para consultar esta cita");return c;}
     @PatchMapping("/{id}/estado") public Object state(HttpServletRequest req,@PathVariable("id") String value,@RequestBody Map<String,Object>b){Access.require(req,"ADMIN","RECEPCIONISTA");return appointments.state(id(value),b);}
+    @PatchMapping("/{id}/horario") public Object reschedule(HttpServletRequest req,@PathVariable("id") String value,@RequestBody Map<String,Object>b){Access.require(req,"ADMIN","RECEPCIONISTA");return appointments.reschedule(id(value),b);}
 }

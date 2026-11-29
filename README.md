@@ -773,3 +773,13 @@ corresponden al historial del desarrollo.
 - Spring Boot: 5 pruebas Java y 35 pruebas REST aprobadas.
 
 Total acumulado durante el desarrollo: 109 pruebas aprobadas.
+
+## Mejoras de cierre EP3
+
+- Revalidacion de sesion y proteccion del catalogo con JWT.
+- Reprogramacion de citas y validacion de horarios.
+- Swagger actualizado: 38 rutas documentadas.
+- Spring Boot: 5 pruebas Java y 36 pruebas REST aprobadas.
+- Docker 29.1.3: imagen construida y 36 pruebas REST aprobadas en contenedor.
+- Produccion operativa mediante systemd, Nginx y HTTPS.
+- Docker validado en un entorno aislado de pruebas.
