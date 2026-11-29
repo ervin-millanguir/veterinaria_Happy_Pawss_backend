@@ -1,0 +1,37 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] --------------------------< cl.duoc:clinica >---------------------------
+[INFO] Building clinica 1.0.0
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- maven-clean-plugin:3.5.0:clean (default-clean) @ clinica ---
+[INFO]
+[INFO] --- maven-resources-plugin:3.5.0:resources (default-resources) @ clinica ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 4 resources from src/main/resources to target/classes
+[INFO]
+[INFO] --- maven-compiler-plugin:3.15.0:compile (default-compile) @ clinica ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 6 source files with javac [debug parameters release 21] to target/classes
+[INFO]
+[INFO] --- maven-resources-plugin:3.5.0:testResources (default-testResources) @ clinica ---
+[INFO] skip non existing resourceDirectory /home/ubuntu/happy-paws-cierre-backend/backend/clinica/src/test/resources
+[INFO]
+[INFO] --- maven-compiler-plugin:3.15.0:testCompile (default-testCompile) @ clinica ---
+[INFO] No sources to compile
+[INFO]
+[INFO] --- maven-surefire-plugin:3.5.6:test (default-test) @ clinica ---
+[INFO] No tests to run.
+[INFO]
+[INFO] --- maven-jar-plugin:3.5.1:jar (default-jar) @ clinica ---
+[INFO] Building jar: /home/ubuntu/happy-paws-cierre-backend/backend/clinica/target/clinica-1.0.0.jar
+[INFO]
+[INFO] --- spring-boot-maven-plugin:4.1.3:repackage (repackage) @ clinica ---
+[INFO] Replacing main artifact /home/ubuntu/happy-paws-cierre-backend/backend/clinica/target/clinica-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /home/ubuntu/happy-paws-cierre-backend/backend/clinica/target/clinica-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.196 s
+[INFO] Finished at: 2026-11-29T22:34:29Z
+[INFO] ------------------------------------------------------------------------
