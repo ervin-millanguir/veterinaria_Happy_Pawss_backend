@@ -1,5 +1,7 @@
 # Happy Paws - Backend API
 
+
+> **Incremento de categorías EFT:** [funciones, migración y pruebas](docs/EFT_CATEGORIAS.md). Aplicar coordinadamente la migración y la nueva API antes del frontend.
 > **EFT — mejoras en revisión:** vistas públicas, Contacto persistente y mascotas/citas. [Cambios, pruebas y aplicación](docs/EFT_PUBLICO_CONTACTO.md). Validado en aislamiento; no desplegado en AWS.
 
 

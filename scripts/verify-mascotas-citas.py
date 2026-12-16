@@ -108,6 +108,11 @@ with tempfile.TemporaryDirectory(prefix='happy-eft-') as temporary:
         sql((database / 'contactos_eft.sql').read_text())
         sql((database / 'contactos_eft.sql').read_text())
         check('migración repetible conserva cita histórica sin atribuir mascota', sql("SELECT nombre_mascota || ':' || (mascota_id IS NULL)::text FROM citas WHERE id=1"), 'Mascota anterior:true')
+        sql("UPDATE servicios SET categoria='Consulta' WHERE id=1")
+        category_migration=(database / 'categorias_eft.sql').read_text()
+        sql(category_migration); sql(category_migration)
+        check('categorías migran texto histórico sin duplicar',sql("SELECT count(*) FROM categorias WHERE tipo='servicios' AND nombre='Consulta'"),'1')
+        check('categoría histórica queda asociada por ID',sql("SELECT (categoria_id IS NOT NULL)::text FROM servicios WHERE id=1"),'true')
         secret = secrets.token_urlsafe(48)
         common = {**env, 'DB_USER': 'happy_eft', 'DB_PASSWORD': '', 'JWT_SECRET': secret,
             'HP_JDBC_URL': f'jdbc:postgresql://127.0.0.1:{pg_port}/happy_paws_eft_test',
@@ -133,6 +138,49 @@ with tempfile.TemporaryDirectory(prefix='happy-eft-') as temporary:
             check(f'ingreso {role}', status, 200)
             accounts[role] = {'correo': correo, 'contrasena': password, 'token': login['token'], 'id': user_id}
         owner, other, staff, admin = (accounts[k]['token'] for k in ('owner', 'other', 'staff', 'admin'))
+        check('categorías públicas sin sesión',request(base+'/categorias')[0],200)
+        check('alias público de categorías',request(base.replace('/api/v1','/api')+'/categorias')[0],200)
+        check('tipo de categoría inválido',request(base+'/categorias?tipo=inexistente')[0],400)
+        cat_body={'nombre':'Control categorías EFT','tipo':'servicios'}
+        check('crear categoría sin sesión',request(base+'/categorias','POST',cat_body)[0],401)
+        for token in (owner,staff):
+            check('rol no administrador no crea categorías',request(base+'/categorias','POST',cat_body,token)[0],403)
+        status,cat=request(base+'/categorias','POST',cat_body,admin)
+        check('administrador crea categoría',status,201)
+        cat_id=cat['id']
+        check('nombre repetido ignora mayúsculas y bordes',request(base+'/categorias','POST',{'nombre':'  CONTROL CATEGORÍAS EFT  ','tipo':'servicios'},admin)[0],409)
+        status,product_cat=request(base+'/categorias','POST',{'nombre':cat_body['nombre'],'tipo':'productos'},admin)
+        check('mismo nombre permitido para otro tipo',status,201)
+        status,category_product=request(base+'/productos','POST',{'nombre':'Producto categoría EFT','precio':1500,'stock':2,'categoriaId':product_cat['id']},admin)
+        check('producto queda asociado a categoría',status,201)
+        check('renombra categoría de productos',request(base+f"/categorias/{product_cat['id']}",'PUT',{'nombre':'Productos renombrados EFT'},admin)[0],200)
+        check('producto público refleja renombrado',request(base+f"/productos/{category_product['id']}")[1]['categoria'],'Productos renombrados EFT')
+        check('categoría de productos asociada no se elimina',request(base+f"/categorias/{product_cat['id']}",'DELETE',token=admin)[0],409)
+        check('categoría vacía inválida',request(base+'/categorias','POST',{'nombre':'  ','tipo':'servicios'},admin)[0],400)
+        check('tipo de categoría inválido al crear',request(base+'/categorias','POST',{'nombre':'Otro','tipo':'otro'},admin)[0],400)
+        item_body={'nombre':'Servicio categorizado EFT','descripcion':'Control ficticio','precio':1000,'categoriaId':cat_id}
+        status,item=request(base+'/servicios','POST',item_body,admin)
+        check('servicio queda asociado a categoría',status,201)
+        check('API devuelve ID estable de categoría',item['categoriaId'],cat_id)
+        check('rechaza categoría del tipo incorrecto',request(base+f"/servicios/{item['id']}",'PUT',{'categoriaId':product_cat['id']},admin)[0],400)
+        check('rechaza categoría inexistente',request(base+f"/servicios/{item['id']}",'PUT',{'categoriaId':2147483647},admin)[0],400)
+        check('categoría asignada no se elimina',request(base+f'/categorias/{cat_id}','DELETE',token=admin)[0],409)
+        check('dueño no renombra categorías',request(base+f'/categorias/{cat_id}','PUT',{'nombre':'Intruso'},owner)[0],403)
+        check('recepción no elimina categorías',request(base+f'/categorias/{cat_id}','DELETE',token=staff)[0],403)
+        check('tipo de categoría no se cambia',request(base+f'/categorias/{cat_id}','PUT',{'nombre':'Control','tipo':'productos'},admin)[0],400)
+        renamed='Control categorías renombrado EFT'
+        check('renombra categoría asignada',request(base+f'/categorias/{cat_id}','PUT',{'nombre':renamed},admin)[0],200)
+        check('catálogo público refleja renombrado',request(base+f"/servicios/{item['id']}")[1]['categoria'],renamed)
+        check('conteo de elementos asignados',request(base+f'/categorias/{cat_id}')[1]['asignados'],1)
+        check('desasociar conserva servicio',request(base+f"/servicios/{item['id']}",'PUT',{'categoriaId':None},admin)[0],200)
+        check('categoría vacía se elimina',request(base+f'/categorias/{cat_id}','DELETE',token=admin)[0],200)
+        check('categoría eliminada devuelve 404',request(base+f'/categorias/{cat_id}')[0],404)
+        request(base+f"/servicios/{item['id']}",'DELETE',token=admin)
+        request(base+f"/productos/{category_product['id']}",'DELETE',token=admin)
+        request(base+f"/categorias/{product_cat['id']}",'DELETE',token=admin)
+        # Categorías existentes para verificar compatibilidad con los contratos anteriores.
+        for name,kind in [('Prueba','productos'),('Nueva','productos'),('Consultas','servicios')]:
+            request(base+'/categorias','POST',{'nombre':name,'tipo':kind},admin)
         pet_body = {'nombre': 'Luna EFT', 'especie': 'Gato', 'raza': ''}
         check('sin JWT no registra mascota', request(clinic + '/mis-mascotas', 'POST', pet_body)[0], 401)
         check('rechaza atribuir mascota a otro dueño', request(clinic + '/mis-mascotas', 'POST', {**pet_body, 'duenoId': accounts['other']['id']}, owner)[0], 400)
