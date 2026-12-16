@@ -11,7 +11,7 @@ import static cl.duoc.backend.service.Validation.id;
 public class AppointmentsController {
     final AppointmentService appointments;
     public AppointmentsController(AppointmentService appointments){this.appointments=appointments;}
-    @PostMapping public ResponseEntity<?> create(HttpServletRequest req,@RequestBody Map<String,Object>b){Access.require(req,"CLIENTE");return ResponseEntity.status(201).body(appointments.create(Access.id(req),b));}
+    @PostMapping public ResponseEntity<?> create(HttpServletRequest req,@RequestBody Map<String,Object>b){Access.require(req,"CLIENTE");return ResponseEntity.status(201).body(appointments.create(Access.id(req),b,req.getHeader("Authorization")));}
     @GetMapping public Object all(HttpServletRequest req){Access.require(req,"ADMIN","RECEPCIONISTA");return appointments.list(null);}
     @GetMapping("/mis-citas") public Object mine(HttpServletRequest req){Access.require(req,"CLIENTE");return appointments.list(Access.id(req));}
     @GetMapping("/{id}") public Object get(HttpServletRequest req,@PathVariable("id") String value){Access.require(req,"ADMIN","RECEPCIONISTA","CLIENTE");var c=appointments.get(id(value));if(Access.role(Access.user(req).get("rol")).equals("CLIENTE")&&((Number)c.get("usuarioId")).intValue()!=Access.id(req))throw ApiError.forbidden("No tienes permiso para consultar esta cita");return c;}

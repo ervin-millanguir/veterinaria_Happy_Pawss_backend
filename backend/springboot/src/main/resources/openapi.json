@@ -282,9 +282,6 @@
       "Cita": {
         "type": "object",
         "properties": {
-          "nombreMascota": {
-            "type": "string"
-          },
           "motivo": {
             "type": "string"
           },
@@ -294,27 +291,22 @@
           "servicioId": {
             "type": "integer"
           },
-          "especie": {
-            "type": "string",
-            "enum": [
-              "Perro",
-              "Gato",
-              "Ave",
-              "Otro"
-            ]
-          },
           "fecha": {
             "type": "string",
             "format": "date"
+          },
+          "mascotaId": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Mascota registrada del dueño autenticado. Nombre y especie se consultan al servicio clínico."
           }
         },
         "required": [
-          "nombreMascota",
           "motivo",
           "hora",
           "servicioId",
-          "especie",
-          "fecha"
+          "fecha",
+          "mascotaId"
         ]
       },
       "Estado": {
@@ -353,6 +345,31 @@
             "type": "string",
             "pattern": "^[0-9]{2}:[0-9]{2}$",
             "example": "14:30"
+          }
+        }
+      },
+      "Contacto": {
+        "type": "object",
+        "required": [
+          "nombre",
+          "correo",
+          "mensaje"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "correo": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "mensaje": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000
           }
         }
       }
@@ -813,11 +830,8 @@
             "description": "JWT faltante o inválido"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security": [],
+        "description": "Consulta pública del catálogo; las mutaciones siguen reservadas al administrador."
       },
       "post": {
         "tags": [
@@ -892,11 +906,8 @@
             }
           }
         ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security": [],
+        "description": "Consulta pública del catálogo; las mutaciones siguen reservadas al administrador."
       },
       "put": {
         "tags": [
@@ -1013,11 +1024,8 @@
             "description": "JWT faltante o inválido"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security": [],
+        "description": "Consulta pública del catálogo; las mutaciones siguen reservadas al administrador."
       },
       "post": {
         "tags": [
@@ -1092,11 +1100,8 @@
             }
           }
         ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security": [],
+        "description": "Consulta pública del catálogo; las mutaciones siguen reservadas al administrador."
       },
       "put": {
         "tags": [
@@ -1239,7 +1244,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Requiere mascotaId propio. El servidor obtiene nombre/especie desde clínica; conserva los datos de las citas históricas. 404 para mascota inexistente o ajena, 503 si no se puede comprobar."
       },
       "get": {
         "tags": [
@@ -1849,11 +1855,8 @@
             "description": "JWT faltante o inválido"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security": [],
+        "description": "Consulta pública del catálogo; las mutaciones siguen reservadas al administrador."
       },
       "post": {
         "tags": [
@@ -1928,11 +1931,8 @@
             }
           }
         ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security": [],
+        "description": "Consulta pública del catálogo; las mutaciones siguen reservadas al administrador."
       },
       "put": {
         "tags": [
@@ -2049,11 +2049,8 @@
             "description": "JWT faltante o inválido"
           }
         },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security": [],
+        "description": "Consulta pública del catálogo; las mutaciones siguen reservadas al administrador."
       },
       "post": {
         "tags": [
@@ -2128,11 +2125,8 @@
             }
           }
         ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
+        "security": [],
+        "description": "Consulta pública del catálogo; las mutaciones siguen reservadas al administrador."
       },
       "put": {
         "tags": [
@@ -2275,7 +2269,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Requiere mascotaId propio. El servidor obtiene nombre/especie desde clínica; conserva los datos de las citas históricas. 404 para mascota inexistente o ajena, 503 si no se puede comprobar."
       },
       "get": {
         "tags": [
@@ -2545,6 +2540,152 @@
           }
         },
         "description": "Fecha y hora futuras en America/Santiago. Solo citas pendientes o confirmadas; retorna 409 si el horario está ocupado o la cita está cerrada."
+      }
+    },
+    "/api/contactos": {
+      "post": {
+        "tags": [
+          "Contacto"
+        ],
+        "summary": "Registrar consulta pública",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Contacto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Consulta registrada; devuelve id y creadoEn"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "429": {
+            "description": "Máximo cinco envíos por minuto por IP del cliente directo; contador en memoria por proceso"
+          },
+          "503": {
+            "description": "No se pudo guardar"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Contacto"
+        ],
+        "summary": "Consultar mensajes (sólo ADMIN)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hasta 20 mensajes, más recientes primero"
+          },
+          "400": {
+            "description": "Página inválida"
+          },
+          "401": {
+            "description": "Sin sesión válida"
+          },
+          "403": {
+            "description": "Sólo administrador"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        }
+      }
+    },
+    "/api/v1/contactos": {
+      "post": {
+        "tags": [
+          "Contacto"
+        ],
+        "summary": "Registrar consulta pública",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Contacto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Consulta registrada; devuelve id y creadoEn"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "429": {
+            "description": "Máximo cinco envíos por minuto por IP del cliente directo; contador en memoria por proceso"
+          },
+          "503": {
+            "description": "No se pudo guardar"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Contacto"
+        ],
+        "summary": "Consultar mensajes (sólo ADMIN)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hasta 20 mensajes, más recientes primero"
+          },
+          "400": {
+            "description": "Página inválida"
+          },
+          "401": {
+            "description": "Sin sesión válida"
+          },
+          "403": {
+            "description": "Sólo administrador"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        }
       }
     }
   }
