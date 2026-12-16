@@ -27,6 +27,15 @@ class ClinicalController {
     private String species(Map<String,Object>b){String s=text(b,"especie",1,30);if(!Set.of("Perro","Gato","Ave","Conejo","Otro").contains(s))throw new ApiProblem(400,"Especie inválida");return s;}
     @GetMapping("/health") Map<String,String> health(){db.queryForObject("SELECT 1",Integer.class);return Map.of("status","ok","servicio","happy-paws-clinica");}
     @GetMapping("/mascotas") Object list(@RequestHeader(value="Authorization",required=false)String token){var a=actor(token);return a.staff()?db.queryForList(PET+" ORDER BY id"):db.queryForList(PET+" WHERE dueno_id=? ORDER BY id",a.id());}
+    @GetMapping("/mascotas/{id}") Object detail(@RequestHeader(value="Authorization",required=false)String token,@PathVariable int id){return pet(id,actor(token));}
+    // El dueño sólo registra datos básicos. No puede elegir dueño ni escribir datos clínicos.
+    @PostMapping("/mis-mascotas") ResponseEntity<?> createOwn(@RequestHeader(value="Authorization",required=false)String token,@RequestBody Map<String,Object>b){
+        var a=actor(token);
+        if(!a.role().equals("CLIENTE"))throw new ApiProblem(403,"Solo los dueños pueden registrar sus mascotas");
+        if(!Set.of("nombre","especie","raza").containsAll(b.keySet()))throw new ApiProblem(400,"Solo se permiten nombre, especie y raza");
+        int id=db.queryForObject("INSERT INTO mascotas(dueno_id,nombre,especie,raza) VALUES(?,?,?,?) RETURNING id",Integer.class,a.id(),text(b,"nombre",1,100),species(b),text(b,"raza",0,100));
+        return ResponseEntity.status(201).body(pet(id,a));
+    }
     @PostMapping("/mascotas") ResponseEntity<?> create(@RequestHeader(value="Authorization",required=false)String token,@RequestBody Map<String,Object>b){
         var a=actor(token);a.requireStaff();int owner=positive(b.get("duenoId"));identity.verifyOwner(token,a,owner);
         int id=db.queryForObject("INSERT INTO mascotas(dueno_id,nombre,especie,raza) VALUES(?,?,?,?) RETURNING id",Integer.class,owner,text(b,"nombre",1,100),species(b),text(b,"raza",0,100));return ResponseEntity.status(201).body(pet(id,a));

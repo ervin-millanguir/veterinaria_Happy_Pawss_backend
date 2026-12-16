@@ -230,6 +230,51 @@
             }
           }
         }
+      },
+      "get": {
+        "summary": "Consultar una mascota",
+        "description": "Personal autorizado o dueño autenticado; 404 para mascota ajena.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "JWT inválido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "Ficha no encontrada"
+          },
+          "503": {
+            "description": "Servicio no disponible"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
       }
     },
     "/api/v1/clinica/mascotas/{id}/consultas": {
@@ -450,6 +495,78 @@
             }
           }
         ]
+      }
+    },
+    "/api/v1/clinica/mis-mascotas": {
+      "post": {
+        "summary": "Registrar mi mascota",
+        "description": "Solo CLIENTE/dueno_mascota. Dueño derivado de la sesión. Rechaza duenoId, id y campos clínicos.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "JWT inválido"
+          },
+          "403": {
+            "description": "Rol no autorizado"
+          },
+          "404": {
+            "description": "Ficha no encontrada"
+          },
+          "503": {
+            "description": "Servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 1
+                  },
+                  "especie": {
+                    "type": "string",
+                    "enum": [
+                      "Perro",
+                      "Gato",
+                      "Ave",
+                      "Conejo",
+                      "Otro"
+                    ]
+                  },
+                  "raza": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "nombre",
+                  "especie"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
       }
     }
   },

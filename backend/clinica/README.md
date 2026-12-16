@@ -7,6 +7,8 @@ Servicio Java 21/Spring Boot separado, puerto 8082; utiliza una base PostgreSQL 
 | GET | /health | Diagnóstico operativo |
 | GET | /mascotas | Personal: todas; cliente: propias |
 | POST | /mascotas | Administrador/recepción |
+| POST | /mis-mascotas | Dueño: nombre, especie y raza; titularidad derivada del JWT |
+| GET | /mascotas/{id} | Personal o dueño de esa mascota |
 | PUT | /mascotas/{id} | Administrador/recepción |
 | GET | /mascotas/{id}/consultas | Personal o dueño |
 | POST | /mascotas/{id}/consultas | Administrador/recepción |

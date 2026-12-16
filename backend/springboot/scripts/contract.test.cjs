@@ -5,14 +5,14 @@ const bcrypt = requireNode("bcrypt");
 const jwt = requireNode("jsonwebtoken");
 const { randomUUID } = require("node:crypto");
 
-if (process.env.HP_SPRING_CONTRACT !== "isolated-java") throw new Error("Usa scripts/verify-isolated.cjs");
+if (process.env.HP_SPRING_CONTRACT !== "isolated-java") throw new Error("Usa scripts/verify-mascotas-citas.py --contract desde la raíz del backend");
 if (!["localhost", "127.0.0.1"].includes(process.env.DB_HOST)) {
   throw new Error(
     "Pruebas canceladas: DB_HOST debe ser localhost o 127.0.0.1"
   );
 }
 
-if (process.env.DB_NAME !== "happy_paws_test") {
+if (!["happy_paws_test", "happy_paws_eft_test"].includes(process.env.DB_NAME)) {
   throw new Error(
     "Pruebas canceladas: DB_NAME debe ser happy_paws_test"
   );
@@ -34,6 +34,15 @@ let usuarioCrudRut;
 let tokenRegistrado;
 let servicioPruebaId;
 let citaPruebaId;
+let mascotaCliente;
+let mascotaSegundo;
+const clinicURL = process.env.HP_CONTRACT_CLINIC_URL;
+if (!clinicURL || new URL(clinicURL).hostname !== "127.0.0.1" || new URL(clinicURL).protocol !== "http:") throw Error("Se requiere clínica aislada en 127.0.0.1");
+async function registrarMascota(token) {
+  const response = await fetch(`${clinicURL}/api/v1/clinica/mis-mascotas`, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ nombre: "Luna", especie: "Perro", raza: "" }) });
+  assert.equal(response.status, 201, "Registrar mascota propia para contrato de citas");
+  return (await response.json()).id;
+}
 
 const usuariosPrueba = [];
 const serviciosPrueba = [];
@@ -102,14 +111,17 @@ before(async () => {
 
   assert.equal(
     resultado.rows[0].nombre,
-    "happy_paws_test"
+    process.env.DB_NAME
   );
 
   adminToken = await crearUsuarioPrueba("ADMIN");
   clienteToken = await crearUsuarioPrueba("CLIENTE");
   segundoClienteToken = await crearUsuarioPrueba("CLIENTE");
 
-  baseURL = "http://127.0.0.1:18081";
+  baseURL = process.env.HP_CONTRACT_BASE_URL || "http://127.0.0.1:18081";
+  assert.equal(new URL(baseURL).hostname, "127.0.0.1");
+  mascotaCliente = await registrarMascota(clienteToken);
+  mascotaSegundo = await registrarMascota(segundoClienteToken);
 });
 
 // ========================================
@@ -529,9 +541,10 @@ const fechaFutura = new Date(
   Date.now() + 7 * 24 * 60 * 60 * 1000
 ).toISOString().slice(0, 10);
 
-function datosCitaPrueba() {
+function datosCitaPrueba(mascotaId = mascotaCliente) {
   return {
     servicioId: servicioPruebaId,
+    mascotaId,
     nombreMascota: "Luna",
     especie: "Perro",
     fecha: fechaFutura,
@@ -587,7 +600,7 @@ test("Rechazar cita con horario ocupado", async () => {
   const respuesta = await request(
     "/api/citas",
     "POST",
-    datosCitaPrueba(),
+    datosCitaPrueba(mascotaSegundo),
     segundoClienteToken
   );
 
@@ -838,7 +851,7 @@ test("Ruta EP3 registra usuario con rol de dueño sin RUT ni teléfono", async (
   const cita = await request(
     "/api/citas",
     "POST",
-    { ...datosCitaPrueba(), hora: "12:00" },
+    { ...datosCitaPrueba(await registrarMascota(login.body.token)), hora: "12:00" },
     login.body.token
   );
   assert.equal(cita.status, 201);
@@ -931,7 +944,7 @@ test("API v1 conserva rutas, autenticacion y documentacion anteriores", async ()
   assert.equal((await request("/api/v1/usuarios", "GET", undefined, adminToken)).status, 200);
   for (const prefijo of ["/api", "/api/v1"]) {
     for (const recurso of ["productos", "servicios"]) {
-      assert.equal((await request(`${prefijo}/${recurso}`)).status, 401);
+      assert.equal((await request(`${prefijo}/${recurso}`)).status, 200);
       assert.equal((await request(`${prefijo}/${recurso}`, "GET", undefined, clienteToken)).status, 200);
     }
   }
@@ -1006,7 +1019,7 @@ test("Reagendar cita con recepcionista y mostrar horario actualizado al cliente"
   assert.equal(cambio.body.hora.slice(0,5),"12:30");
   const propio=await request(`/api/v1/citas/${cita.body.id}`,"GET",undefined,clienteToken);
   assert.equal(propio.body.hora.slice(0,5),"12:30");
-  const otra=await request("/api/v1/citas","POST",{...datosCitaPrueba(),hora:"13:30"},segundoClienteToken);
+  const otra=await request("/api/v1/citas","POST",{...datosCitaPrueba(mascotaSegundo),hora:"13:30"},segundoClienteToken);
   assert.equal(otra.status,201);
   assert.equal((await request(ruta,"PATCH",{fecha:fechaFutura,hora:"13:30"},token)).status,409);
   assert.equal((await request(`/api/v1/citas/${cita.body.id}/estado`,"PATCH",{estado:"Cancelada"},token)).status,200);

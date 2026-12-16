@@ -1,5 +1,8 @@
 # Happy Paws - Backend API
 
+> **EFT — mejoras en revisión:** vistas públicas, Contacto persistente y mascotas/citas. [Cambios, pruebas y aplicación](docs/EFT_PUBLICO_CONTACTO.md). Validado en aislamiento; no desplegado en AWS.
+
+
 Happy Paws es una plataforma de gestion veterinaria desarrollada mediante dos servicios independientes con Java 21 y Spring Boot, integrados con React, Amazon RDS PostgreSQL, Docker y AWS EC2.
 
 El sistema incorpora autenticacion JWT, control de acceso por roles, administracion de usuarios, catalogo, citas veterinarias, fichas clinicas, historial de mascotas, vacunacion y reportes.
