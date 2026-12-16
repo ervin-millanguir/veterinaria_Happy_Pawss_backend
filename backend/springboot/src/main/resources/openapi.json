@@ -157,7 +157,8 @@
             "type": "string"
           },
           "categoria": {
-            "type": "string"
+            "type": "string",
+            "description": "Nombre de una categoría existente; se recomienda categoriaId."
           },
           "principioActivo": {
             "type": "string"
@@ -175,6 +176,12 @@
           "stock": {
             "type": "integer",
             "minimum": 0
+          },
+          "categoriaId": {
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Categoría existente del tipo correspondiente. null desasocia; el nombre categoria se conserva en respuestas y se acepta para categorías existentes."
           }
         },
         "required": [
@@ -193,7 +200,8 @@
             "type": "string"
           },
           "categoria": {
-            "type": "string"
+            "type": "string",
+            "description": "Nombre de una categoría existente; se recomienda categoriaId."
           },
           "principioActivo": {
             "type": "string"
@@ -211,6 +219,12 @@
           "stock": {
             "type": "integer",
             "minimum": 0
+          },
+          "categoriaId": {
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Categoría existente del tipo correspondiente. null desasocia; el nombre categoria se conserva en respuestas y se acepta para categorías existentes."
           }
         }
       },
@@ -227,7 +241,8 @@
             "type": "string"
           },
           "categoria": {
-            "type": "string"
+            "type": "string",
+            "description": "Nombre de una categoría existente; se recomienda categoriaId."
           },
           "especie": {
             "type": "string"
@@ -241,6 +256,12 @@
           "precio": {
             "type": "number",
             "minimum": 0
+          },
+          "categoriaId": {
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Categoría existente del tipo correspondiente. null desasocia; el nombre categoria se conserva en respuestas y se acepta para categorías existentes."
           }
         },
         "required": [
@@ -262,7 +283,8 @@
             "type": "string"
           },
           "categoria": {
-            "type": "string"
+            "type": "string",
+            "description": "Nombre de una categoría existente; se recomienda categoriaId."
           },
           "especie": {
             "type": "string"
@@ -276,6 +298,12 @@
           "precio": {
             "type": "number",
             "minimum": 0
+          },
+          "categoriaId": {
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true,
+            "description": "Categoría existente del tipo correspondiente. null desasocia; el nombre categoria se conserva en respuestas y se acepta para categorías existentes."
           }
         }
       },
@@ -372,6 +400,59 @@
             "maxLength": 2000
           }
         }
+      },
+      "Categoria": {
+        "type": "object",
+        "required": [
+          "nombre",
+          "tipo"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "productos",
+              "servicios"
+            ]
+          }
+        }
+      },
+      "EditarCategoria": {
+        "type": "object",
+        "required": [
+          "nombre"
+        ],
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        }
+      },
+      "CategoriaRespuesta": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Categoria"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "asignados": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        ]
       }
     }
   },
@@ -2681,6 +2762,400 @@
           },
           "403": {
             "description": "Sólo administrador"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        }
+      }
+    },
+    "/api/categorias": {
+      "get": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Listar categorías y cantidad de elementos asociados",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaRespuesta"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "400": {
+            "description": "Tipo inválido"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "productos",
+                "servicios"
+              ]
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Crear categoría (administrador)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Categoría creada"
+          },
+          "400": {
+            "description": "Nombre o tipo inválido"
+          },
+          "401": {
+            "description": "JWT inválido"
+          },
+          "403": {
+            "description": "Solo administrador"
+          },
+          "409": {
+            "description": "Nombre duplicado para el mismo tipo"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Categoria"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/categorias/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Consultar categoría pública",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Categoría encontrada"
+          },
+          "400": {
+            "description": "ID inválido"
+          },
+          "404": {
+            "description": "Categoría inexistente"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Renombrar categoría y actualizar elementos asociados; tipo inmutable",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categoría actualizada"
+          },
+          "400": {
+            "description": "Datos inválidos o cambio de tipo"
+          },
+          "401": {
+            "description": "JWT inválido"
+          },
+          "403": {
+            "description": "Solo administrador"
+          },
+          "404": {
+            "description": "Categoría inexistente"
+          },
+          "409": {
+            "description": "Nombre duplicado"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarCategoria"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Eliminar categoría sin elementos asociados",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categoría eliminada"
+          },
+          "400": {
+            "description": "ID inválido"
+          },
+          "401": {
+            "description": "JWT inválido"
+          },
+          "403": {
+            "description": "Solo administrador"
+          },
+          "404": {
+            "description": "Categoría inexistente"
+          },
+          "409": {
+            "description": "Tiene elementos asociados"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        }
+      }
+    },
+    "/api/v1/categorias": {
+      "get": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Listar categorías y cantidad de elementos asociados",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoriaRespuesta"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Datos temporalmente no disponibles"
+          },
+          "400": {
+            "description": "Tipo inválido"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tipo",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "productos",
+                "servicios"
+              ]
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Crear categoría (administrador)",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Categoría creada"
+          },
+          "400": {
+            "description": "Nombre o tipo inválido"
+          },
+          "401": {
+            "description": "JWT inválido"
+          },
+          "403": {
+            "description": "Solo administrador"
+          },
+          "409": {
+            "description": "Nombre duplicado para el mismo tipo"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Categoria"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/categorias/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Consultar categoría pública",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Categoría encontrada"
+          },
+          "400": {
+            "description": "ID inválido"
+          },
+          "404": {
+            "description": "Categoría inexistente"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Renombrar categoría y actualizar elementos asociados; tipo inmutable",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categoría actualizada"
+          },
+          "400": {
+            "description": "Datos inválidos o cambio de tipo"
+          },
+          "401": {
+            "description": "JWT inválido"
+          },
+          "403": {
+            "description": "Solo administrador"
+          },
+          "404": {
+            "description": "Categoría inexistente"
+          },
+          "409": {
+            "description": "Nombre duplicado"
+          },
+          "503": {
+            "description": "Datos no disponibles"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditarCategoria"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Categorías"
+        ],
+        "summary": "Eliminar categoría sin elementos asociados",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categoría eliminada"
+          },
+          "400": {
+            "description": "ID inválido"
+          },
+          "401": {
+            "description": "JWT inválido"
+          },
+          "403": {
+            "description": "Solo administrador"
+          },
+          "404": {
+            "description": "Categoría inexistente"
+          },
+          "409": {
+            "description": "Tiene elementos asociados"
           },
           "503": {
             "description": "Datos no disponibles"

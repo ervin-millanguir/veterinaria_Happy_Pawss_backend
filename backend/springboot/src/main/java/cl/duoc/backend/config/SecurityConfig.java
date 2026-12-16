@@ -40,7 +40,7 @@ public class SecurityConfig {
             .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
             .requestMatchers(org.springframework.http.HttpMethod.OPTIONS,"/**").permitAll()
             .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/health","/api/v1/health","/api/saludo","/api/v1/saludo","/api/docs","/api/docs/","/api/docs.json","/api/v1/docs.json","/api-docs","/api-docs/","/api-docs.json","/api/swagger-assets/**","/api/swagger-init.js").permitAll()
-            .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/productos","/api/productos/*","/api/servicios","/api/servicios/*","/api/v1/productos","/api/v1/productos/*","/api/v1/servicios","/api/v1/servicios/*").permitAll()
+            .requestMatchers(org.springframework.http.HttpMethod.GET,"/api/productos","/api/productos/*","/api/servicios","/api/servicios/*","/api/v1/productos","/api/v1/productos/*","/api/v1/servicios","/api/v1/servicios/*","/api/categorias","/api/categorias/*","/api/v1/categorias","/api/v1/categorias/*").permitAll()
             .requestMatchers(org.springframework.http.HttpMethod.POST,"/api/contactos","/api/v1/contactos").permitAll()
             .requestMatchers(org.springframework.http.HttpMethod.POST,"/api/auth/login","/api/v1/auth/login","/api/auth/registro","/api/v1/auth/registro","/api/auth/register","/api/v1/auth/register","/api/eco","/api/v1/eco").permitAll()
             .anyRequest().authenticated())
@@ -64,7 +64,7 @@ public class SecurityConfig {
             if(path.equals("/api/contactos") && method.equals("POST") && !contacts.allow(req.getRemoteAddr(),System.currentTimeMillis())) {
                 fail(res,429,"Demasiadas consultas. Espera un minuto antes de volver a enviar."); return;
             }
-            boolean publicCatalog=method.equals("GET") && path.matches("/api/(productos|servicios)(/[^/]+)?");
+            boolean publicCatalog=method.equals("GET") && path.matches("/api/(productos|servicios|categorias)(/[^/]+)?");
             boolean pub=publicCatalog || (method.equals("POST") && path.equals("/api/contactos")) || method.equals("OPTIONS") || !path.startsWith("/api/") || (method.equals("GET") && (path.equals("/api/health") || path.equals("/api/saludo") || path.equals("/api/docs.json") || path.equals("/api/docs") || path.startsWith("/api/docs/") || path.startsWith("/api/swagger-assets/") || path.equals("/api/swagger-init.js"))) || (method.equals("POST") && List.of("/api/auth/login","/api/auth/register","/api/auth/registro","/api/eco").contains(path));
             if(!pub){
                 String header=req.getHeader("Authorization");
