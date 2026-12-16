@@ -96,6 +96,13 @@ El ejecutor genera un clúster PostgreSQL nuevo y dos bases temporales, sólo en
 - Conservar secretos del entorno. HP_CLINIC_URL debe señalar la clínica y CLINIC_IDENTITY_URL el servicio principal. Frontend y servicios deben actualizarse coordinadamente por el contrato de mascotaId del primer bloque.
 - No se ejecutó ninguna de esas acciones sobre producción. La web de AWS sigue con su versión anterior.
 
+## Entorno manual aislado
+
+- En VS Code, reenvía únicamente el puerto `15173` y abre `http://localhost:15173/`.
+- El frontend escucha en `127.0.0.1:15173`; las API principal y clínica usan `127.0.0.1:18083` y `127.0.0.1:18084`. No se publican en interfaces externas.
+- Para detener sólo las aplicaciones y conservar los datos, identifica primero los PID vigentes con `ss -ltnp | grep -E ':(15173|18083|18084)\b'` y termina únicamente los PID verificados de esos puertos. No borres ni detengas el almacenamiento PostgreSQL si se deben conservar los datos.
+- Este acceso corresponde al entorno aislado de revisión; no es la web publicada ni usa producción.
+
 ## Pendientes del EFT
 
 CRUD independiente de categorías; disponibilidad crítica de atención; historial administrativo por usuario; reportes de pacientes nuevos; confirmar ubicación; ampliar cobertura; cerrar ERS, manual, evidencias, ZIP completos y video. Contacto no envía correos ni permite responder desde el panel; registrar y consultar mensajes es el alcance implementado.
